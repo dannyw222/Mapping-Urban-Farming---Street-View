@@ -148,7 +148,7 @@ window.SITE_DATA = {
           "score": 90.6,
           "areaM2": 17666,
           "municipality": "Coquitlam",
-          "notes":
+          "notes": ""
         },
         {
           "rank": 2,
@@ -158,7 +158,7 @@ window.SITE_DATA = {
           "score": 90.3,
           "areaM2": 11323,
           "municipality": "Coquitlam",
-          "notes": 
+          "notes": ""
         },
         {
           "rank": 3,
@@ -168,7 +168,7 @@ window.SITE_DATA = {
           "score": 90.1,
           "areaM2": 13645,
           "municipality": "Coquitlam",
-          "notes":
+          "notes": ""
         },
         {
           "rank": 4,
@@ -178,7 +178,7 @@ window.SITE_DATA = {
           "score": 89.8,
           "areaM2": 4035,
           "municipality": "Coquitlam",
-          "notes": 
+          "notes": ""
         },
         {
           "rank": 5,
@@ -188,7 +188,7 @@ window.SITE_DATA = {
           "score": 89.6,
           "areaM2": 40279,
           "municipality": "Port Moody",
-          "notes": 
+          "notes": ""
         {
           "rank": 6,
           "name": "Site 93957",
@@ -197,7 +197,7 @@ window.SITE_DATA = {
           "score": 89.3,
           "areaM2": 3635,
           "municipality": "Coquitlam",
-          "notes":
+          "notes": ""
         },
         {
           "rank": 7,
@@ -207,7 +207,7 @@ window.SITE_DATA = {
           "score": 89.2,
           "areaM2": 6860,
           "municipality": "Coquitlam",
-          "notes": 
+          "notes": ""
         },
         {
           "rank": 8,
@@ -217,7 +217,7 @@ window.SITE_DATA = {
           "score": 87.8,
           "areaM2": 71865,
           "municipality": "Anmore",
-          "notes": 
+          "notes": ""
         },
         {
           "rank": 9,
@@ -227,7 +227,7 @@ window.SITE_DATA = {
           "score": 87.7,
           "areaM2": 4851,
           "municipality": "Coquitlam",
-          "notes": 
+          "notes": ""
         },
         {
           "rank": 10,
@@ -237,7 +237,7 @@ window.SITE_DATA = {
           "score": 87.7,
           "areaM2": 25774,
           "municipality": "Port Coquitlam",
-          "notes":
+          "notes": ""
         }
       ],
       "method": {
