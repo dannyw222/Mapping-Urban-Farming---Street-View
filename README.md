@@ -17,4 +17,4 @@ With no keys at all you get the ArcGIS maps plus Google (embed) for each site, a
 ## Files
 - `data.js` the 20 sites (lat/lng already converted from UTM 10N). Optional per-site fields: `heading`, `pitch`, `radius` (metres), `embedUrl`.
 - `config.js` keys and provider order
-- `images/mce1.png`, `images/mce2.png` your ArcGIS maps
+- `png` files alongside `data.js` can be altered in order to fit other maps that are made
