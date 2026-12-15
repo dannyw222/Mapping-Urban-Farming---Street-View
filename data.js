@@ -240,7 +240,7 @@ window.SITE_DATA = {
           "notes": ""
         }
       ],
-      "method": {
+      "method": ""{
         "ordered": false,
         "items": [
           "Sites in Metro Vancouver were ranked on climate and the value of the land. Of the sites first considered, those under 2,000 m² were removed, as were sites that include any part of the Agricultural Land Reserve.",
