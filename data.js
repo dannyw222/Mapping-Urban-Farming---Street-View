@@ -189,6 +189,7 @@ window.SITE_DATA = {
           "areaM2": 40279,
           "municipality": "Port Moody",
           "notes": ""
+        },
         {
           "rank": 6,
           "name": "Site 93957",
@@ -240,12 +241,12 @@ window.SITE_DATA = {
           "notes": ""
         }
       ],
-      "method": ""{
+      "method": {
         "ordered": false,
         "items": [
           "Sites in Metro Vancouver were ranked on climate and the value of the land. Of the sites first considered, those under 2,000 m² were removed, as were sites that include any part of the Agricultural Land Reserve.",
           "Climate is a weight of the score. Using 1991 to 2020 climate normals from ClimateBC, some of the value of the climate score is growing degree-days above 5 °C and some of the value is precipitation from May to September. Both values were taken from the climate grid cell containing the centre of each site.",
-          "Using BC Assessment information, each parcel's assessed value was divided by its area to get a value per square metre, and lower values received higher affordability scores. end, 13,551 sites were scored."
+          "Using BC Assessment information, each parcel's assessed value was divided by its area to get a value per square metre, and lower values received higher affordability scores. end, 13,551 sites were scored.",
           "The weights are kept hidden in order to protect BC Assessment Data, please also note that the results and analysis and this website do not reflect the views of BCAssessment"
         ]
       }
