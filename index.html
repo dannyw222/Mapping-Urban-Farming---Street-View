@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where To Build BC's Next Farm?</title>
+<link rel="stylesheet" href="lib/leaflet.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+  .pin { width:100%; height:100%; border-radius:50%; color:#fff; display:grid; place-items:center; font:600 12px system-ui,sans-serif; border:2px solid #fff; box-shadow:0 1px 4px rgba(0,0,0,.5); }
+  .pin.on { border:4px solid #ffd23f; font-size:14px; }
+  :root { --bg:#f6f7f4; --card:#fff; --ink:#1f2a1f; --muted:#5d6b5d; --line:#dfe4dc; --c1:#2f6b3a; --c2:#1f5f99; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--ink); }
+  header { padding:16px 20px; background:#26402b; color:#fff; }
+  header h1 { margin:0; font-size:1.25rem; }
+  header p { margin:4px 0 0; font-size:.9rem; opacity:.9; }
+  #setup { margin:16px 20px 0; padding:14px; background:#fff6e0; border:1px solid #ecd9a0; border-radius:10px; display:none; font-size:.9rem; }
+  .maps { display:grid; grid-template-columns: 1fr 1fr; gap:16px; padding:16px 20px 0; }
+  @media (max-width: 860px) { .maps { grid-template-columns: 1fr; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  .card-head { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 14px; border-bottom:3px solid var(--accent); }
+  .card-head h2 { margin:0; font-size:1.05rem; }
+  .toggle { display:flex; gap:4px; }
+  .toggle button { border:1px solid var(--line); background:#fff; padding:4px 10px; border-radius:6px; cursor:pointer; font-size:.8rem; }
+  .toggle button.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .desc { padding:8px 14px 0; color:var(--muted); font-size:.85rem; }
+  .method { padding:8px 14px 10px; font-size:.85rem; color:var(--muted); }
+  .method summary { cursor:pointer; color:var(--ink); font-weight:600; }
+  .method li, .method p { margin:5px 0; line-height:1.4; }
+  .method ol, .method ul { margin:6px 0 0; padding-left:20px; }
+  .map { width:100%; height:380px; background:#e9ede6; }
+  .mapimg { width:100%; display:none; max-height:380px; object-fit:contain; background:#e9ede6; }
+  ol.sites { list-style:none; margin:0; padding:0; max-height:300px; overflow:auto; border-top:1px solid var(--line); }
+  .sites li { display:flex; gap:10px; align-items:center; padding:8px 14px; border-bottom:1px solid var(--line); cursor:pointer; }
+  .sites li:hover { background:#f0f4ee; }
+  .sites li.active { background:#e6efe3; box-shadow: inset 4px 0 0 var(--accent); }
+  .rank { flex:none; width:26px; height:26px; border-radius:50%; background:var(--accent); color:#fff; display:grid; place-items:center; font-size:.8rem; font-weight:600; }
+  .site-name { font-weight:600; font-size:.92rem; }
+  .site-sub { color:var(--muted); font-size:.8rem; }
+  .sv { margin:16px 20px 24px; }
+  .sv .card-head { border-bottom-width:3px; }
+  .stage { position:relative; width:100%; height:500px; background:#222; }
+  .stage > * { position:absolute; inset:0; width:100%; height:100%; border:0; }
+  #pano, #frame { display:none; }
+  #msg { display:grid; place-items:center; color:#ccc; font-size:.9rem; padding:20px; text-align:center; }
+  .prov { display:flex; gap:6px; flex-wrap:wrap; align-items:center; padding:8px 14px; border-bottom:1px solid var(--line); font-size:.82rem; color:var(--muted); }
+  .prov button { border:1px solid var(--line); background:#fff; padding:4px 10px; border-radius:6px; cursor:pointer; font-size:.8rem; }
+  .prov button.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+  @media (max-width: 860px) { .stage { height:360px; } }
+  #info { padding:12px 14px; font-size:.92rem; }
+  #info .row { display:flex; flex-wrap:wrap; gap:6px 18px; color:var(--muted); font-size:.85rem; margin:4px 0 8px; }
+  #status { color:#a33; font-size:.85rem; margin-top:6px; }
+  .nav { display:flex; gap:8px; padding:0 14px 14px; flex-wrap:wrap; }
+  .nav button, .nav a { border:1px solid var(--line); background:#fff; padding:7px 12px; border-radius:8px; cursor:pointer; font-size:.88rem; color:var(--ink); text-decoration:none; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Where To Build BC's Next Farm?</h1>
+  <p>Top 10 sites from each multi-criteria evaluation. Pick any site to see it in Street View.</p>
+</header>
+
+<div id="setup"></div>
+<div class="maps" id="maps"></div>
+
+<section class="card sv" id="svcard" style="--accent:var(--c1)">
+  <div class="card-head"><h2 id="panotitle">Street View</h2></div>
+  <div class="prov" id="prov"></div>
+  <div class="stage">
+    <div id="pano"></div>
+    <iframe id="frame" title="Street-level view" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    <div id="msg">Select a site on either map.</div>
+  </div>
+  <div id="info"></div>
+  <div class="nav">
+    <button id="prev">&larr; Previous</button>
+    <button id="next">Next &rarr;</button>
+    <a id="gmaps" target="_blank" rel="noopener">Open in Google Maps</a>
+    <button id="pick">Set street point</button>
+  </div>
+  <div id="fixes" style="display:none;padding:0 14px 14px"><div style="font-size:.82rem;color:var(--muted);margin-bottom:4px">Street points you have set (saved in this browser). Copy these and send them to Claude to make them permanent:</div><textarea id="fixbox" rows="4" readonly style="width:100%;font:12px monospace"></textarea></div>
+</section>
+
+<script src="lib/leaflet.js"></script>
+<script>window.L || document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"><\/script>');</script>
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script>
+(function () {
+  var COLORS = ['#2f6b3a', '#1f5f99'];
+  if (!window.SITE_DATA) {
+    document.body.insertAdjacentHTML('afterbegin', '<div style="margin:16px 20px;padding:14px;background:#fdecea;border:1px solid #e5a8a0;border-radius:10px;font-size:.95rem"><b>The site data did not load.</b> Make sure <code>data.js</code> is in the same folder as <code>index.html</code> and is named exactly <code>data.js</code> (not <code>data (1).js</code>), and that the <code>lib</code> and <code>images</code> folders are there too.</div>');
+    return;
+  }
+  var D = window.SITE_DATA;
+  var active = { m: 0, s: 0 };
+  var CFG = window.APP_CONFIG || {};
+  var LABELS = { api: 'Google (API)', mapillary: 'Mapillary', embed: 'Google (embed)' };
+  var manual = null, reqId = 0, leaflet = false;
+  var maps = [], markers = [], panorama = null, svService = null, ready = false;
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function showSetup(msg) { var s = $('setup'); s.style.display = 'block'; s.innerHTML = msg; }
+
+  if (D.title) { $('title').textContent = D.title; document.title = D.title; }
+
+  // Street points the viewer sets with the "Set street point" button (kept in this browser)
+  // Editor-only: the button and saved points exist only when the address ends in ?edit (viewers never see them).
+  var EDIT = /[?&]edit(=|&|$)/.test(location.search);
+  var FIXKEY = 'farmStreetPoints', fixes = {};
+  if (EDIT) try { fixes = JSON.parse(localStorage.getItem(FIXKEY) || '{}'); } catch (e) { fixes = {}; }
+  D.mces.forEach(function (m, mi) { m.sites.forEach(function (s, si) { var f = fixes[mi + '-' + si]; if (f) { s.viewLat = f[0]; s.viewLng = f[1]; } }); });
+  function renderFixes() {
+    var lines = [];
+    D.mces.forEach(function (m, mi) { m.sites.forEach(function (s, si) {
+      var f = fixes[mi + '-' + si];
+      if (f) lines.push(m.label + ' #' + s.rank + ' ' + s.name + ': viewLat: ' + f[0].toFixed(6) + ', viewLng: ' + f[1].toFixed(6));
+    }); });
+    $('fixes').style.display = (EDIT && lines.length) ? 'block' : 'none';
+    $('fixbox').value = lines.join('\n');
+  }
+
+  // ---- Build the two MCE cards (lists + map containers) ----
+  var mapsEl = $('maps');
+  D.mces.forEach(function (m, mi) {
+    var card = document.createElement('section');
+    card.className = 'card';
+    card.style.setProperty('--accent', COLORS[mi % COLORS.length]);
+    card.innerHTML =
+      '<div class="card-head"><h2></h2><div class="toggle">' +
+      '<button class="on" data-v="live">Interactive</button><button data-v="img">ArcGIS map</button></div></div>' +
+      '<div class="desc"></div>' +
+      (m.method ? '<details class="method"><summary>How this MCE was built</summary><' + (m.method.ordered ? 'ol' : 'ul') + '></' + (m.method.ordered ? 'ol' : 'ul') + '></details>' : '') +
+      '<div class="map" id="map' + mi + '"></div>' +
+      '<img class="mapimg" alt="ArcGIS Pro map for ' + esc(m.label) + '">' +
+      '<ol class="sites"></ol>';
+    card.querySelector('h2').textContent = m.label + ' – top ' + m.sites.length + ' sites';
+    card.querySelector('.desc').textContent = m.description || '';
+    if (m.method) {
+      var list = card.querySelector('.method ' + (m.method.ordered ? 'ol' : 'ul'));
+      m.method.items.forEach(function (txt) { var li = document.createElement('li'); li.textContent = txt; list.appendChild(li); });
+    }
+    var img = card.querySelector('.mapimg'); img.src = m.mapImage;
+
+    var mapDiv = card.querySelector('.map');
+    var btns = card.querySelectorAll('.toggle button');
+    Array.prototype.forEach.call(btns, function (b) {
+      b.onclick = function () {
+        Array.prototype.forEach.call(btns, function (x) { x.className = x === b ? 'on' : ''; });
+        var live = b.getAttribute('data-v') === 'live';
+        mapDiv.style.display = live ? 'block' : 'none';
+        img.style.display = live ? 'none' : 'block';
+        if (live && maps[mi]) { if (leaflet) maps[mi].invalidateSize(); else google.maps.event.trigger(maps[mi], 'resize'); fit(mi); }
+      };
+    });
+
+    var ol = card.querySelector('.sites');
+    m.sites.forEach(function (s, si) {
+      var li = document.createElement('li');
+      li.innerHTML = '<span class="rank">' + s.rank + '</span><div><div class="site-name"></div><div class="site-sub"></div></div>';
+      li.querySelector('.site-name').textContent = s.name;
+      li.querySelector('.site-sub').textContent = [s.municipality, s.score != null ? 'score ' + s.score : ''].filter(Boolean).join(' · ');
+      li.onclick = function () { select(mi, si); };
+      ol.appendChild(li);
+    });
+    mapsEl.appendChild(card);
+  });
+
+  // ---- Google Maps (interactive maps + Street View) ----
+  var key = (window.APP_CONFIG && window.APP_CONFIG.GOOGLE_MAPS_API_KEY) || '';
+  if (!key || key.indexOf('YOUR_') === 0) {
+    // Free mode: OpenStreetMap maps (Leaflet) + free street-level providers. No Google billing needed.
+    initLeaflet();
+    select(0, 0);
+  } else {
+    window.initMaps = function () {
+      ready = true;
+      svService = new google.maps.StreetViewService();
+      panorama = new google.maps.StreetViewPanorama($('pano'), { addressControl: false, fullscreenControl: true, motionTracking: false });
+      D.mces.forEach(function (m, mi) {
+        var map = new google.maps.Map($('map' + mi), { mapTypeId: 'hybrid', streetViewControl: false, fullscreenControl: false, mapTypeControl: true });
+        maps[mi] = map; markers[mi] = [];
+        m.sites.forEach(function (s, si) {
+          var mk = new google.maps.Marker({
+            position: { lat: s.lat, lng: s.lng }, map: map, title: '#' + s.rank + ' ' + s.name,
+            label: { text: String(s.rank), color: '#fff', fontWeight: '600', fontSize: '12px' },
+            icon: markerIcon(mi, false)
+          });
+          mk.addListener('click', function () { select(mi, si); });
+          markers[mi].push(mk);
+        });
+        fit(mi);
+      });
+      select(0, 0);
+    };
+    var sc = document.createElement('script');
+    sc.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(key) + '&callback=initMaps&v=weekly';
+    sc.async = true;
+    sc.onerror = function () { showSetup('Google Maps failed to load. Check the API key and that the Maps JavaScript API is enabled.'); };
+    document.head.appendChild(sc);
+  }
+
+  function markerIcon(mi, on) {
+    return { path: google.maps.SymbolPath.CIRCLE, scale: on ? 15 : 11, fillColor: COLORS[mi % COLORS.length],
+             fillOpacity: 1, strokeColor: on ? '#ffd23f' : '#fff', strokeWeight: on ? 4 : 2 };
+  }
+  function pinIcon(mi, rank, on) {
+    var n = on ? 34 : 26;
+    return L.divIcon({ className: '', iconSize: [n, n], iconAnchor: [n / 2, n / 2],
+      html: '<div class="pin' + (on ? ' on' : '') + '" style="background:' + COLORS[mi % COLORS.length] + '">' + rank + '</div>' });
+  }
+  function initLeaflet() {
+    if (!window.L) { showSetup('The map library (lib/leaflet.js) did not load. Use the "ArcGIS map" buttons.'); return; }
+    leaflet = true;
+    D.mces.forEach(function (m, mi) {
+      var map = L.map('map' + mi, { scrollWheelZoom: true });
+      // Tile servers that allow pages opened straight from a file (OpenStreetMap's own servers do not).
+      var esri = function (name) { return L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/' + name + '/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Tiles &copy; Esri' }); };
+      var streets = esri('World_Street_Map'), sat = esri('World_Imagery'), topo = esri('World_Topo_Map');
+      streets.addTo(map);
+      L.control.layers({ 'Streets': streets, 'Satellite': sat, 'Topographic': topo }, null, { position: 'topright' }).addTo(map);
+      maps[mi] = map; markers[mi] = [];
+      m.sites.forEach(function (s, si) {
+        var mk = L.marker([s.lat, s.lng], { icon: pinIcon(mi, s.rank, false), title: '#' + s.rank + ' ' + s.name }).addTo(map);
+        mk.on('click', function () { select(mi, si); });
+        markers[mi].push(mk);
+      });
+      fit(mi);
+    });
+  }
+  function fit(mi) {
+    if (leaflet) {
+      maps[mi].fitBounds(D.mces[mi].sites.map(function (s) { return [s.lat, s.lng]; }), { padding: [40, 40] });
+      return;
+    }
+    var b = new google.maps.LatLngBounds();
+    D.mces[mi].sites.forEach(function (s) { b.extend({ lat: s.lat, lng: s.lng }); });
+    maps[mi].fitBounds(b, 40);
+  }
+
+  // ---- Selection / Street View ----
+  function select(mi, si) {
+    active = { m: mi, s: si };
+    var m = D.mces[mi], s = m.sites[si];
+    var cards = document.querySelectorAll('#maps .card');
+    Array.prototype.forEach.call(cards, function (card, ci) {
+      Array.prototype.forEach.call(card.querySelectorAll('.sites li'), function (li, i) {
+        li.className = (ci === mi && i === si) ? 'active' : '';
+      });
+    });
+    if (ready) markers.forEach(function (arr, ci) {
+      arr.forEach(function (mk, i) { var on = ci === mi && i === si; mk.setIcon(markerIcon(ci, on)); mk.setZIndex(on ? 999 : 1); });
+      maps[mi].panTo({ lat: s.lat, lng: s.lng });
+    });
+
+    if (leaflet) {
+      markers.forEach(function (arr, ci) {
+        arr.forEach(function (mk, i) {
+          var on = ci === mi && i === si;
+          mk.setIcon(pinIcon(ci, D.mces[ci].sites[i].rank, on)); mk.setZIndexOffset(on ? 1000 : 0);
+        });
+      });
+      maps[mi].panTo([s.lat, s.lng]);
+    }
+    $('svcard').style.setProperty('--accent', COLORS[mi % COLORS.length]);
+    $('panotitle').textContent = 'Street View – ' + m.label + ', #' + s.rank + ' ' + s.name;
+    $('gmaps').href = 'https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=' + s.lat + ',' + s.lng;
+    var rows = [];
+    if (s.municipality) rows.push('<span>' + esc(s.municipality) + '</span>');
+    if (s.areaM2) rows.push('<span>' + Number(s.areaM2).toLocaleString() + ' m² usable</span>');
+    if (s.score != null) rows.push('<span>Score: ' + esc(s.score) + '</span>');
+    rows.push('<span>' + s.lat.toFixed(5) + ', ' + s.lng.toFixed(5) + '</span>');
+    $('info').innerHTML = '<div class="row">' + rows.join('') + '</div><div>' + esc(s.notes || '') + '</div><div id="status"></div>';
+
+    loadView(s);
+  }
+
+  // ---- Street-level providers, tried in order ----
+  //  api       Google Street View via the Maps JS API (needs key)
+  //  mapillary free street-level photos (needs a free token, no credit card)
+  //  embed     Google keyless embed (or the per-site embedUrl you paste into data.js)
+  function token() { var t = CFG.MAPILLARY_TOKEN || ''; return (t && t.indexOf('YOUR_') !== 0) ? t : ''; }
+  function available() { var a = []; if (ready) a.push('api'); if (token()) a.push('mapillary'); a.push('embed'); return a; }
+  function chain() {
+    var order = CFG.PROVIDER_ORDER || (ready ? ['api', 'mapillary', 'embed'] : ['embed', 'mapillary']);
+    var av = available();
+    var c = order.filter(function (p) { return av.indexOf(p) >= 0; });
+    return c.length ? c : ['embed'];
+  }
+  function drawTabs(used) {
+    var el = $('prov'); el.innerHTML = '<span>View with:</span>';
+    var items = [['auto', 'Auto']].concat(available().map(function (p) { return [p, LABELS[p]]; }));
+    items.forEach(function (it) {
+      var b = document.createElement('button'); b.textContent = it[1];
+      b.className = (manual || 'auto') === it[0] ? 'on' : '';
+      b.onclick = function () { manual = it[0] === 'auto' ? null : it[0]; loadView(D.mces[active.m].sites[active.s]); };
+      el.appendChild(b);
+    });
+    if (used) { var u = document.createElement('span'); u.textContent = '  Showing: ' + LABELS[used]; el.appendChild(u); }
+  }
+  function show(which, msg) {
+    $('pano').style.display = which === 'pano' ? 'block' : 'none';
+    $('frame').style.display = which === 'frame' ? 'block' : 'none';
+    $('msg').style.display = which === 'msg' ? 'grid' : 'none';
+    if (msg) $('msg').textContent = msg;
+    if (which !== 'frame') $('frame').removeAttribute('src');
+  }
+  function loadView(s) {
+    var id = ++reqId, list = manual ? [manual] : chain(), notes = [];
+    drawTabs(null); show('msg', 'Loading…'); $('status').textContent = '';
+    (function next(i) {
+      if (id !== reqId) return;
+      if (i >= list.length) {
+        show('msg', 'No street-level view found near this site.');
+        $('status').textContent = notes.join(' ') + ' Use "Open in Google Maps", or raise the radius for this site in data.js.';
+        return;
+      }
+      tryProvider(list[i], s, function (ok, why) {
+        if (id !== reqId) return;
+        if (ok) { drawTabs(list[i]); $('status').textContent = notes.join(' '); }
+        else { notes.push(LABELS[list[i]] + ': ' + why + '.'); next(i + 1); }
+      });
+    })(0);
+  }
+  function tryProvider(p, s, done) {
+    var radius = s.radius || 75;
+    // viewLat/viewLng (optional, in data.js): a point on the street in front of the site to look from.
+    var v = { lat: s.viewLat != null ? s.viewLat : s.lat, lng: s.viewLng != null ? s.viewLng : s.lng };
+    var facing = s.heading != null ? s.heading : (s.viewLat != null ? bearing(v.lat, v.lng, s.lat, s.lng) : 0);
+    if (p === 'api') {
+      svService.getPanorama({ location: v, radius: radius, source: google.maps.StreetViewSource.OUTDOOR }, function (data, status) {
+        if (status !== 'OK') return done(false, 'no coverage within ' + radius + ' m');
+        show('pano');
+        panorama.setPano(data.location.pano);
+        var h = s.heading != null ? s.heading : bearing(data.location.latLng.lat(), data.location.latLng.lng(), s.lat, s.lng);
+        panorama.setPov({ heading: h, pitch: s.pitch || 0 });
+        panorama.setVisible(true);
+        google.maps.event.trigger(panorama, 'resize');
+        done(true);
+      });
+    } else if (p === 'mapillary') {
+      var dLat = radius / 111000, dLng = dLat / Math.cos(v.lat * Math.PI / 180);
+      var url = 'https://graph.mapillary.com/images?access_token=' + encodeURIComponent(token()) + '&fields=id,computed_geometry&limit=50&bbox=' +
+        [v.lng - dLng, v.lat - dLat, v.lng + dLng, v.lat + dLat].join(',');
+      fetch(url).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function (j) {
+        var imgs = (j.data || []).filter(function (x) { return x.computed_geometry; });
+        if (!imgs.length) return done(false, 'no photos within ' + radius + ' m');
+        imgs.sort(function (a, b) { return dist(a, v) - dist(b, v); });
+        $('frame').src = 'https://www.mapillary.com/embed?image_key=' + encodeURIComponent(imgs[0].id) + '&style=photo';
+        show('frame'); done(true);
+      }).catch(function (e) { done(false, 'request failed (' + e.message + ')'); });
+    } else { // embed
+      $('frame').src = s.embedUrl || ('https://www.google.com/maps?layer=c&cbll=' + v.lat + ',' + v.lng + '&cbp=12,' + Math.round(facing) + ',0,0,0&output=svembed');
+      show('frame'); done(true);
+    }
+  }
+  function dist(img, s) { var c = img.computed_geometry.coordinates; var dy = c[1] - s.lat, dx = (c[0] - s.lng) * Math.cos(s.lat * Math.PI / 180); return dx * dx + dy * dy; }
+
+  function bearing(lat1, lon1, lat2, lon2) {
+    var r = Math.PI / 180, y = Math.sin((lon2 - lon1) * r) * Math.cos(lat2 * r);
+    var x = Math.cos(lat1 * r) * Math.sin(lat2 * r) - Math.sin(lat1 * r) * Math.cos(lat2 * r) * Math.cos((lon2 - lon1) * r);
+    return (Math.atan2(y, x) / r + 360) % 360;
+  }
+
+  $('pick').onclick = function () {
+    if (!leaflet) { $('status').textContent = 'Setting a street point needs the interactive map.'; return; }
+    var mi = active.m, si = active.s, s = D.mces[mi].sites[si], map = maps[mi];
+    var card = document.querySelectorAll('#maps .card')[mi];
+    var live = card.querySelector('.toggle button[data-v="live"]'); if (live.className !== 'on') live.click();
+    map.setView([s.lat, s.lng], 17);
+    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    map.getContainer().style.cursor = 'crosshair';
+    $('status').textContent = 'Now click the road in front of the site on the ' + D.mces[mi].label + ' map (the Satellite layer helps).';
+    map.once('click', function (e) {
+      map.getContainer().style.cursor = '';
+      fixes[mi + '-' + si] = [e.latlng.lat, e.latlng.lng];
+      try { localStorage.setItem(FIXKEY, JSON.stringify(fixes)); } catch (x) {}
+      s.viewLat = e.latlng.lat; s.viewLng = e.latlng.lng;
+      renderFixes(); $('svcard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      loadView(s);
+    });
+  };
+  $('pick').style.display = EDIT ? '' : 'none';
+  renderFixes();
+
+  // Previous/Next stay inside the MCE you are viewing
+  $('prev').onclick = function () { var n = D.mces[active.m].sites.length; select(active.m, (active.s - 1 + n) % n); };
+  $('next').onclick = function () { var n = D.mces[active.m].sites.length; select(active.m, (active.s + 1) % n); };
+})();
+</script>
+</body>
+</html>
