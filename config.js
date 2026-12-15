@@ -5,8 +5,4 @@ window.APP_CONFIG = {
 
   // Free Mapillary client token (no credit card): https://www.mapillary.com/dashboard/developers
   MAPILLARY_TOKEN: "YOUR_MAPILLARY_TOKEN_HERE",
-
-  // Order the page tries for each site. Remove one to skip it.
-  // Options: "api", "mapillary", "embed". Leave commented out to use the automatic order.
-  // PROVIDER_ORDER: ["api", "mapillary", "embed"]
 };
