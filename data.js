@@ -19,7 +19,7 @@ window.SITE_DATA = {
           "score": 4.75,
           "areaM2": 10016,
           "municipality": "Surrey",
-          "notes": "Tied MCE rank 1 (final score 4.75). Parcel class: Road, Local Government. Note: this parcel is classed as a road; check suitability before featuring it."
+          "notes": "Tied MCE rank 1 (final score 4.75). Parcel class: Local Government"
         },
         {
           "rank": 2,
